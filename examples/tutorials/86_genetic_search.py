@@ -16,5 +16,5 @@ X = ["hello", "hi", "bye", "goodbye", "thanks", "thank you"] * 5
 y = (["greet"] * 2 + ["bye"] * 2 + ["thanks"] * 2) * 5
 
 space = {"clf__C": Continuous(0.01, 100.0, distribution="log-uniform")}
-res = search("logreg", space, X, y, backend="genetic", cv=2, n_iter=6, seed=0)
-print(f"best_score={res.best_score:.3f} best_params={res.best_params}")
+res = search("logreg", space, X, y, backend="genetic", cv=2, n_iter=6, seed=0, n_jobs=1)
+print(f"evaluations={res.n_evaluations} best_score={res.best_score:.3f} best_params={res.best_params}")

@@ -77,8 +77,10 @@ def search(
             ``halving_random``, ``bayes``, ``genetic``.
         scoring: sklearn scoring string.
         cv: cross-validation fold count.
-        n_iter: number of candidates evaluated by random/bayes/genetic
-            backends.
+        n_iter: candidate count for random and Bayesian search. For genetic
+            search, caps fresh CV evaluations with sklearn-genetic-opt 0.17
+            or newer. Older versions use it to size the population and
+            choose the number of generations.
         seed: random seed.
         n_jobs: sklearn n_jobs.
         verbose: sklearn verbosity.

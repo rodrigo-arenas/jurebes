@@ -7,7 +7,6 @@ import pytest
 from jurebes.search import search, spaces
 from jurebes.search.api import SearchResult
 
-
 _X = [
     "hello", "hi there", "hey friend", "good morning", "howdy",
     "hello friend", "hi", "hey", "hi friend", "greetings",
@@ -77,15 +76,35 @@ def test_bayes_backend_optional():
     assert isinstance(r, SearchResult)
 
 
-def test_genetic_backend_optional():
+@pytest.mark.parametrize(("budget", "jobs"), [(2, 2), (10, 1)])
+def test_genetic_backend_optional(budget, jobs):
     pytest.importorskip("sklearn_genetic")
-    from sklearn_genetic.space import Categorical, Continuous
+    from joblib import parallel_backend
+    from sklearn_genetic import callbacks
+    from sklearn_genetic.space import Categorical
+
     space = {
         "feat__min_df": Categorical([1, 2]),
-        "clf__alpha": Continuous(0.01, 2.0),
+        "clf__alpha": Categorical([0.1, 1.0]),
     }
-    r = search("nb_multinomial", space, _X, _y, backend="genetic", cv=3, n_iter=10)
+    scores = []
+
+    def score(estimator, X, y):
+        value = estimator.score(X, y)
+        scores.append(value)
+        return value
+
+    # Keep the fold scores visible to this process during parallel CV.
+    with parallel_backend("threading"):
+        r = search("nb_multinomial", space, _X, _y, backend="genetic",
+                   cv=3, n_iter=budget, n_jobs=jobs, scoring=score)
     assert isinstance(r, SearchResult)
+    if hasattr(callbacks, "CVBudgetStopping"):
+        # Each fresh candidate scores three folds. Only four settings exist.
+        assert r.n_evaluations == min(budget, 4)
+        assert len(scores) == 3 * r.n_evaluations
+    else:
+        assert r.n_evaluations == len(r.cv_results["params"]) > 0
 
 
 def test_bayes_missing_dep_message(monkeypatch):

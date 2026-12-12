@@ -68,7 +68,9 @@ search("logreg",
 
 ### `n_iter` vs `n_candidates`
 
-The halving backends (`halving_grid`, `halving_random`) wrap sklearn's `Halving*SearchCV`, which accepts `n_candidates` rather than `n_iter`. Jurebes accepts a unified `n_iter` argument across every backend and forwards it as `n_candidates` for the halving variants. For `grid`, Jurebes ignores `n_iter` because the grid is exhaustive. For `random`, `bayes`, and `genetic`, `n_iter` is the number of candidate evaluations.
+The halving backends (`halving_grid`, `halving_random`) wrap sklearn's `Halving*SearchCV`, which accepts `n_candidates` rather than `n_iter`. Jurebes accepts a unified `n_iter` argument across every backend and forwards it as `n_candidates` for the halving variants. For `grid`, Jurebes ignores `n_iter` because the grid is exhaustive. For `random` and `bayes`, `n_iter` is the number of candidate evaluations.
+
+With sklearn-genetic-opt 0.17 or newer, `genetic` uses `n_iter` as a cap on fresh candidate evaluations. Cached scores and the final refit do not count. Check `result.n_evaluations` to see how much of the budget was used. Older versions size the population and generation count from `n_iter` and report the number of rows in `cv_results["params"]`, which can exceed the requested budget.
 
 ## Predefined spaces
 
